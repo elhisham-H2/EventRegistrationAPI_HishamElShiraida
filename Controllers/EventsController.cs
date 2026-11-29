@@ -58,6 +58,38 @@ namespace EventRegistrationAPI_HishamElShiraida.Controllers
             return CreatedAtAction(nameof(GetEventById), new { id = created.EventId }, created);
         }
 
+        [HttpPut("{id}")]
+        public async Task<IActionResult> UpdateEvent(int id, [FromBody] UpdateEventDto updateEventDto)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            var result = await _eventService.UpdateEventAsync(id, updateEventDto);
+
+            if (!result.Success)
+            {
+                return result.StatusCode == 404
+                    ? NotFound(new { message = result.ErrorMessage })
+                    : BadRequest(new { message = result.ErrorMessage });
+            }
+
+            return Ok(result.Event);
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteEvent(int id)
+        {
+            var deleted = await _eventService.DeleteEventAsync(id);
+            if (!deleted)
+            {
+                return NotFound(new { message = "Event not found." });
+            }
+
+            return NoContent();
+        }
+
         [HttpPost("{id}/registrations")]
         public async Task<IActionResult> RegisterStudent(int id, [FromBody] CreateRegistrationDto createRegistrationDto)
         {
@@ -78,6 +110,19 @@ namespace EventRegistrationAPI_HishamElShiraida.Controllers
             }
 
             return StatusCode(201, result.Registration);
+        }
+
+        [HttpDelete("{eventId}/registrations/{registrationId}")]
+        public async Task<IActionResult> CancelRegistration(int eventId, int registrationId)
+        {
+            var result = await _eventService.CancelRegistrationAsync(eventId, registrationId);
+
+            if (!result.Success)
+            {
+                return NotFound(new { message = result.ErrorMessage });
+            }
+
+            return NoContent();
         }
     }
 }

@@ -87,6 +87,56 @@ namespace EventRegistrationAPI_HishamElShiraida.Services
             };
         }
 
+        public async Task<(bool Success, string? ErrorMessage, int? StatusCode, EventDto? Event)> UpdateEventAsync(int id, UpdateEventDto updateEventDto)
+        {
+            var existingEvent = await _context.Events
+                .Include(e => e.Registrations)
+                .FirstOrDefaultAsync(e => e.EventId == id);
+
+            if (existingEvent == null)
+            {
+                return (false, "Event not found.", 404, null);
+            }
+
+            if (updateEventDto.Capacity < existingEvent.Registrations.Count)
+            {
+                return (false, $"Capacity cannot be less than current registered count ({existingEvent.Registrations.Count}).", 400, null);
+            }
+
+            existingEvent.Title = updateEventDto.Title;
+            existingEvent.Location = updateEventDto.Location;
+            existingEvent.EventDate = updateEventDto.EventDate;
+            existingEvent.Capacity = updateEventDto.Capacity;
+
+            await _context.SaveChangesAsync();
+
+            var dto = new EventDto
+            {
+                EventId = existingEvent.EventId,
+                Title = existingEvent.Title,
+                Location = existingEvent.Location,
+                EventDate = existingEvent.EventDate,
+                Capacity = existingEvent.Capacity,
+                RegisteredCount = existingEvent.Registrations.Count,
+                SpotsLeft = existingEvent.Capacity - existingEvent.Registrations.Count
+            };
+
+            return (true, null, 200, dto);
+        }
+
+        public async Task<bool> DeleteEventAsync(int id)
+        {
+            var existingEvent = await _context.Events.FindAsync(id);
+            if (existingEvent == null)
+            {
+                return false;
+            }
+
+            _context.Events.Remove(existingEvent);
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
         public async Task<(bool Success, string? ErrorMessage, int? StatusCode, RegistrationDto? Registration)> RegisterStudentAsync(int eventId, CreateRegistrationDto createRegistrationDto)
         {
             var targetEvent = await _context.Events
@@ -137,6 +187,27 @@ namespace EventRegistrationAPI_HishamElShiraida.Services
             };
 
             return (true, null, 201, dto);
+        }
+
+        public async Task<(bool Success, string? ErrorMessage, int? StatusCode)> CancelRegistrationAsync(int eventId, int registrationId)
+        {
+            var targetEvent = await _context.Events.FindAsync(eventId);
+            if (targetEvent == null)
+            {
+                return (false, "Event not found.", 404);
+            }
+
+            var registration = await _context.Registrations
+                .FirstOrDefaultAsync(r => r.RegistrationId == registrationId && r.EventId == eventId);
+
+            if (registration == null)
+            {
+                return (false, "Registration not found for this event.", 404);
+            }
+
+            _context.Registrations.Remove(registration);
+            await _context.SaveChangesAsync();
+            return (true, null, 204);
         }
     }
 }
