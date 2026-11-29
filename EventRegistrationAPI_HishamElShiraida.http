@@ -1,0 +1,6 @@
+@EventRegistrationAPI_HishamElShiraida_HostAddress = http://localhost:5270
+
+GET {{EventRegistrationAPI_HishamElShiraida_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
