@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using EventRegistrationAPI_HishamElShiraida.Validation;
 
 namespace EventRegistrationAPI_HishamElShiraida.DTOs
 {

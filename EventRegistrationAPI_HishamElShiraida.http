@@ -1,6 +1,86 @@
-@EventRegistrationAPI_HishamElShiraida_HostAddress = http://localhost:5270
+@baseUrl = https://localhost:7001
 
-GET {{EventRegistrationAPI_HishamElShiraida_HostAddress}}/weatherforecast/
-Accept: application/json
+### 1. GET all events (200 OK, sorted by date, with RegisteredCount and SpotsLeft)
+GET {{baseUrl}}/api/events
 
-###
+### 2. GET event by ID - existing event (200 OK)
+GET {{baseUrl}}/api/events/2
+
+### 3. GET event by ID - non-existent event (404 Not Found)
+GET {{baseUrl}}/api/events/999
+
+### 4. POST create a valid future event (201 Created)
+POST {{baseUrl}}/api/events
+Content-Type: application/json
+
+{
+  "title": "Mobile & Cloud Architecture Workshop",
+  "location": "Trafalgar Room B110",
+  "eventDate": "2027-05-15T14:00:00",
+  "capacity": 40
+}
+
+### 5. POST create an event with invalid fields (400 Bad Request)
+POST {{baseUrl}}/api/events
+Content-Type: application/json
+
+{
+  "title": "",
+  "location": "Room A101",
+  "eventDate": "2025-01-10T10:00:00",
+  "capacity": 0
+}
+
+### 6. POST register for an event with valid data (201 Created)
+POST {{baseUrl}}/api/events/2/registrations
+Content-Type: application/json
+
+{
+  "studentName": "Hisham El-Shiraida",
+  "email": "hisham.el@sheridancollege.ca"
+}
+
+### 7. POST register for full event (409 Conflict - "This event is full.")
+POST {{baseUrl}}/api/events/3/registrations
+Content-Type: application/json
+
+{
+  "studentName": "Taj",
+  "email": "taj@sheridancollege.ca"
+}
+
+### 8. POST register duplicate email for same event (409 Conflict - "This email is already registered for this event.")
+POST {{baseUrl}}/api/events/3/registrations
+Content-Type: application/json
+
+{
+  "studentName": "Hisham El-Shiraida",
+  "email": "HISHAM@SHERIDANCOLLEGE.CA"
+}
+
+### 9. POST register for past event (400 Bad Request - "Registration is closed for past events.")
+POST {{baseUrl}}/api/events/1/registrations
+Content-Type: application/json
+
+{
+  "studentName": "Omar Alswaitti",
+  "email": "omar.new@sheridancollege.ca"
+}
+
+### 10. POST register with invalid email (400 Bad Request)
+POST {{baseUrl}}/api/events/2/registrations
+Content-Type: application/json
+
+{
+  "studentName": "Hisham El-Shiraida",
+  "email": "not-an-email"
+}
+
+### 11. GET registrations for an event (200 OK)
+GET {{baseUrl}}/api/events/3/registrations
+
+### 12. DELETE a registration (204 No Content), then GET event to confirm SpotsLeft increased
+DELETE {{baseUrl}}/api/registrations/3
+
+### Follow-up GET after DELETE to verify SpotsLeft went up by 1
+GET {{baseUrl}}/api/events/2

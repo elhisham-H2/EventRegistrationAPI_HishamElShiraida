@@ -1,19 +1,8 @@
 using System.ComponentModel.DataAnnotations;
+using EventRegistrationAPI_HishamElShiraida.Validation;
 
 namespace EventRegistrationAPI_HishamElShiraida.DTOs
 {
-    public class FutureDateAttribute : ValidationAttribute
-    {
-        public override bool IsValid(object? value)
-        {
-            if (value is DateTime dateTime)
-            {
-                return dateTime > DateTime.Now;
-            }
-            return false;
-        }
-    }
-
     public class CreateEventDto
     {
         [Required(ErrorMessage = "Event title is required.")]
