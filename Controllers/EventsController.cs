@@ -1,3 +1,4 @@
+using EventRegistrationAPI_HishamElShiraida.DTOs;
 using EventRegistrationAPI_HishamElShiraida.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -43,6 +44,40 @@ namespace EventRegistrationAPI_HishamElShiraida.Controllers
 
             var registrations = await _eventService.GetRegistrationsForEventAsync(id);
             return Ok(registrations);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateEvent([FromBody] CreateEventDto createEventDto)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            var created = await _eventService.CreateEventAsync(createEventDto);
+            return CreatedAtAction(nameof(GetEventById), new { id = created.EventId }, created);
+        }
+
+        [HttpPost("{id}/registrations")]
+        public async Task<IActionResult> RegisterStudent(int id, [FromBody] CreateRegistrationDto createRegistrationDto)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            var result = await _eventService.RegisterStudentAsync(id, createRegistrationDto);
+
+            if (!result.Success)
+            {
+                return result.StatusCode == 404
+                    ? NotFound(new { message = result.ErrorMessage })
+                    : result.StatusCode == 409
+                        ? Conflict(new { message = result.ErrorMessage })
+                        : BadRequest(new { message = result.ErrorMessage });
+            }
+
+            return StatusCode(201, result.Registration);
         }
     }
 }
