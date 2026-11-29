@@ -1,4 +1,5 @@
 using EventRegistrationAPI_HishamElShiraida.Data;
+using EventRegistrationAPI_HishamElShiraida.Services;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -18,6 +19,8 @@ builder.Services.AddDbContext<AppDbContext>(options =>
         options.UseSqlite(builder.Configuration.GetConnectionString("SqliteConnection") ?? "Data Source=events.db");
     }
 });
+
+builder.Services.AddScoped<IEventService, EventService>();
 
 var app = builder.Build();
 
